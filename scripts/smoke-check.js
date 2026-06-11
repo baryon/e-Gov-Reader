@@ -17,6 +17,7 @@ const checks = [
   [index.includes("webkitdirectory"), "フォルダ選択 input が必要です"],
   [app.includes("XSLTProcessor"), "XSLTProcessor による変換処理が必要です"],
   [app.includes("attachShadow"), "XSL表示はShadow DOMで隔離する必要があります"],
+  [app.includes("window.print"), "印刷ボタンの処理が必要です"],
   [app.includes("parseCsv"), "CSVプレビュー処理が必要です"],
   [app.includes("getStylesheetHref"), "xml-stylesheet 検出処理が必要です"],
 ];

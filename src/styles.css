@@ -51,9 +51,9 @@ input:disabled {
 }
 
 .app-shell {
-  width: min(1380px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 20px 0 32px;
+  width: 100%;
+  margin: 0;
+  padding: 20px 24px 32px;
 }
 
 .hero {
@@ -480,10 +480,6 @@ h1 {
   }
 }
 
-.app-shell.is-empty {
-  width: min(920px, calc(100% - 32px));
-}
-
 .app-shell.is-empty .hero {
   align-items: center;
   margin-top: clamp(8px, 6vh, 64px);
@@ -527,7 +523,8 @@ h1 {
 
 @media (max-width: 620px) {
   .app-shell {
-    width: min(100% - 18px, 1500px);
+    width: 100%;
+    padding-inline: 9px;
     padding-top: 10px;
   }
 
@@ -540,5 +537,67 @@ h1 {
 
   .status-grid {
     gap: 8px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .app-shell {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .hero,
+  .notice,
+  .status-grid,
+  .navigator,
+  .reader-toolbar,
+  #messageArea {
+    display: none !important;
+  }
+
+  .workspace {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .reader {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  .reader-pane {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .transformed-document,
+  .csv-preview,
+  .raw-view,
+  .xml-fallback {
+    overflow: visible !important;
+    contain: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .csv-preview table {
+    width: auto !important;
+    min-width: 0 !important;
   }
 }

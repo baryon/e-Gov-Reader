@@ -26,6 +26,7 @@
     currentKind: document.getElementById("currentKind"),
     currentTitle: document.getElementById("currentTitle"),
     currentPath: document.getElementById("currentPath"),
+    printButton: document.getElementById("printButton"),
     openRawButton: document.getElementById("openRawButton"),
     downloadButton: document.getElementById("downloadButton"),
     messageArea: document.getElementById("messageArea"),
@@ -42,6 +43,7 @@
     els.folderInput.addEventListener("change", handleFolderSelect);
     els.resetButton.addEventListener("click", resetApp);
     els.searchInput.addEventListener("input", applySearch);
+    els.printButton.addEventListener("click", printCurrentView);
     els.openRawButton.addEventListener("click", toggleRawView);
     els.downloadButton.addEventListener("click", downloadCurrentFile);
   }
@@ -329,6 +331,12 @@
       table { border-collapse: collapse; }
       a { color: #17483e; }
       img, table { max-width: none; }
+      @media print {
+        :host {
+          overflow: visible;
+          font-size: 10.5pt;
+        }
+      }
     `;
     return style;
   }
@@ -385,6 +393,11 @@
     } else {
       renderCsv(state.currentRecord, state.currentRawText);
     }
+  }
+
+  function printCurrentView() {
+    if (!state.currentRecord) return;
+    window.print();
   }
 
   function downloadCurrentFile() {
