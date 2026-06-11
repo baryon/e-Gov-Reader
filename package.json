@@ -1,0 +1,19 @@
+{
+  "name": "e-gov-local-reader",
+  "version": "0.1.0",
+  "private": false,
+  "description": "e-Gov通知のXML/XSL/CSVファイルをローカルブラウザで閲覧する静的リーダー",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "check": "node scripts/smoke-check.js"
+  },
+  "keywords": [
+    "egov",
+    "xml",
+    "xsl",
+    "xslt",
+    "csv",
+    "japan"
+  ],
+  "license": "MIT"
+}
