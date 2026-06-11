@@ -12,6 +12,7 @@
   };
 
   const els = {
+    appShell: document.getElementById("appShell"),
     folderInput: document.getElementById("folderInput"),
     resetButton: document.getElementById("resetButton"),
     supportNotice: document.getElementById("supportNotice"),
@@ -82,6 +83,7 @@
     els.searchInput.value = "";
     els.searchInput.disabled = true;
     els.readerToolbar.hidden = true;
+    els.appShell.classList.add("is-empty");
     els.messageArea.replaceChildren();
     els.folderName.textContent = "未選択";
     els.xmlCount.textContent = "0";
@@ -155,6 +157,7 @@
     els.csvCount.textContent = countByExt("csv");
     els.resetButton.disabled = false;
     els.searchInput.disabled = false;
+    els.appShell.classList.remove("is-empty");
   }
 
   function countByExt(ext) {
@@ -260,17 +263,77 @@
       const xslDoc = parseXml(xslText);
       const processor = new XSLTProcessor();
       processor.importStylesheet(xslDoc);
-      const fragment = processor.transformToFragment(xmlDoc, document);
+      const transformedContent = buildTransformedContent(processor, xmlDoc);
 
       const wrapper = document.createElement("div");
       wrapper.className = "transformed-document";
-      wrapper.append(fragment);
-      sanitizeTransformedContent(wrapper, record.path);
+      const shadow = wrapper.attachShadow({ mode: "open" });
+      shadow.append(createXslIsolationStyle(), transformedContent);
+      sanitizeTransformedContent(shadow, record.path);
       els.readerPane.replaceChildren(wrapper);
     } catch (error) {
       showError(`XSL変換に失敗しました: ${error.message}`);
       renderXmlFallback(xmlText);
     }
+  }
+
+  function buildTransformedContent(processor, xmlDoc) {
+    const content = document.createDocumentFragment();
+    const transformedDoc = processor.transformToDocument(xmlDoc);
+
+    if (transformedDoc && transformedDoc.documentElement) {
+      appendDocumentStyles(content, transformedDoc);
+      const body = findHtmlBody(transformedDoc);
+      const sourceNodes = body ? body.childNodes : [transformedDoc.documentElement];
+      appendImportedNodes(content, sourceNodes);
+    }
+
+    if (content.childNodes.length) return content;
+
+    const fallbackFragment = processor.transformToFragment(xmlDoc, document);
+    if (fallbackFragment && fallbackFragment.childNodes.length) return fallbackFragment;
+
+    throw new Error("XSL変換結果が空でした。");
+  }
+
+  function appendDocumentStyles(target, doc) {
+    const head = doc.head || doc.getElementsByTagName("head")[0];
+    if (!head) return;
+    const styleNodes = Array.from(head.querySelectorAll("style, link[rel='stylesheet']"));
+    appendImportedNodes(target, styleNodes);
+  }
+
+  function findHtmlBody(doc) {
+    return doc.body || doc.getElementsByTagName("body")[0] || doc.getElementsByTagNameNS("*", "body")[0];
+  }
+
+  function appendImportedNodes(target, nodes) {
+    Array.from(nodes).forEach((node) => {
+      target.append(document.importNode(node, true));
+    });
+  }
+
+
+  function createXslIsolationStyle() {
+    const style = document.createElement("style");
+    style.textContent = `
+      :host {
+        all: initial;
+        display: block;
+        color: #111;
+        background: white;
+        font-family: "Hiragino Sans", "Yu Gothic", "YuGothic", sans-serif;
+        font-size: 12px;
+        line-height: 1.45;
+        overflow: auto;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; }
+      table { border-collapse: collapse; }
+      a { color: #17483e; }
+      img, table { max-width: none; }
+    `;
+    return style;
   }
 
   function renderCsv(record, csvText) {
