@@ -15,5 +15,13 @@
     "csv",
     "japan"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/baryon/e-Gov-Reader.git"
+  },
+  "homepage": "https://github.com/baryon/e-Gov-Reader",
+  "bugs": {
+    "url": "https://github.com/baryon/e-Gov-Reader/issues"
+  }
 }
