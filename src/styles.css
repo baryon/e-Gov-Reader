@@ -159,7 +159,7 @@ h1 {
 
 .status-grid {
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
+  grid-template-columns: 2fr repeat(2, 1fr);
   gap: 12px;
   margin: 14px 0;
 }

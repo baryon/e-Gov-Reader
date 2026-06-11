@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>e-Gov Local Reader</title>
+    <title>e-Gov通知リーダー</title>
     <meta
       name="description"
-      content="e-Gov通知のXML/XSL/CSVファイルをブラウザ上でローカルに閲覧するための静的リーダー"
+      content="e-Gov通知フォルダをPC上で開いて読むための無料・オープンソースのローカルリーダー"
     />
     <link rel="stylesheet" href="src/styles.css" />
   </head>
@@ -14,53 +14,50 @@
     <div id="appShell" class="app-shell is-empty">
       <header class="hero" aria-labelledby="app-title">
         <div>
-          <p class="eyebrow">Local-only XML / XSL viewer</p>
-          <h1 id="app-title">e-Gov Local Reader</h1>
+          <p class="eyebrow">無料・ログイン不要・アップロードなし</p>
+          <h1 id="app-title">e-Gov通知リーダー</h1>
           <p class="lead">
-            e-Gov通知フォルダを選択すると、XMLを同梱XSLで変換し、CSV添付も表形式で確認できます。ファイルは端末内だけで処理されます。
+            e-Govからダウンロードした通知フォルダを、PC上でそのまま読みやすく表示します。
+            「フォルダを開く」はアップロードではありません。ファイルは外部サーバーに送信されず、この端末内だけで開きます。
           </p>
         </div>
         <div class="hero-actions">
           <label class="folder-button">
             <input id="folderInput" type="file" webkitdirectory directory multiple />
-            フォルダを選択
+            PC上のフォルダを開く
           </label>
-          <button id="resetButton" class="ghost-button" type="button" disabled>クリア</button>
+          <button id="resetButton" class="ghost-button" type="button" disabled>閉じる</button>
         </div>
       </header>
 
       <section id="supportNotice" class="notice" hidden>
-        このブラウザではフォルダ選択APIが利用できない可能性があります。ChromeまたはEdgeで開いてください。
+        このブラウザではフォルダを開けない可能性があります。Google Chrome または Microsoft Edge で開いてください。
       </section>
 
       <section class="status-grid" aria-label="読み込み状態">
         <article>
           <span class="metric" id="folderName">未選択</span>
-          <span class="metric-label">選択フォルダ</span>
+          <span class="metric-label">開いているフォルダ</span>
         </article>
         <article>
           <span class="metric" id="xmlCount">0</span>
-          <span class="metric-label">XML</span>
-        </article>
-        <article>
-          <span class="metric" id="xslCount">0</span>
-          <span class="metric-label">XSL</span>
+          <span class="metric-label">通知書</span>
         </article>
         <article>
           <span class="metric" id="csvCount">0</span>
-          <span class="metric-label">CSV</span>
+          <span class="metric-label">表ファイル</span>
         </article>
       </section>
 
       <main class="workspace">
         <aside class="navigator" aria-label="ファイル一覧">
           <div class="navigator-header">
-            <h2>通知ファイル</h2>
-            <input id="searchInput" type="search" placeholder="ファイル名・タイトルで検索" disabled />
+            <h2>通知一覧</h2>
+            <input id="searchInput" type="search" placeholder="通知名・ファイル名で検索" disabled />
           </div>
           <div id="fileTree" class="file-tree empty-state">
-            <p>e-Gov通知フォルダを選択してください。</p>
-            <p class="hint">サブフォルダ内のXML/XSL/CSVを自動で検出します。</p>
+            <p>e-Gov通知フォルダを開いてください。</p>
+            <p class="hint">通知書と添付の表ファイルを自動で一覧にします。</p>
           </div>
         </aside>
 
@@ -72,16 +69,16 @@
               <p id="currentPath" class="path-line"></p>
             </div>
             <div class="toolbar-actions">
-              <button id="openRawButton" type="button" class="ghost-button">原文を表示</button>
-              <button id="downloadButton" type="button" class="ghost-button">ダウンロード</button>
+              <button id="openRawButton" type="button" class="ghost-button">元ファイルの中身を見る</button>
+              <button id="downloadButton" type="button" class="ghost-button">コピーを保存</button>
             </div>
           </div>
           <div id="messageArea"></div>
           <article id="readerPane" class="reader-pane welcome">
-            <h2>フォルダを選ぶだけで閲覧できます</h2>
+            <h2>まず通知フォルダを開いてください</h2>
             <p>
-              XMLに記載された<code>xml-stylesheet</code>を読み取り、同じフォルダ内のXSLでHTMLへ変換します。
-              変換できない場合も、XML構造を読みやすく表示します。
+              e-Govアプリで取得した通知フォルダを選ぶと、通知書と添付ファイルをこの画面で読めます。
+              ログインは不要で、ファイルはこのPCから外に出ません。
             </p>
           </article>
         </section>

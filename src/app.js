@@ -18,7 +18,6 @@
     supportNotice: document.getElementById("supportNotice"),
     folderName: document.getElementById("folderName"),
     xmlCount: document.getElementById("xmlCount"),
-    xslCount: document.getElementById("xslCount"),
     csvCount: document.getElementById("csvCount"),
     searchInput: document.getElementById("searchInput"),
     fileTree: document.getElementById("fileTree"),
@@ -60,13 +59,13 @@
     if (state.filteredRecords.length) {
       await openRecord(state.filteredRecords[0]);
     } else {
-      showEmpty("このフォルダ内に表示できるXMLまたはCSVが見つかりませんでした。");
+      showEmpty("このフォルダ内に表示できる通知書または表ファイルが見つかりませんでした。");
     }
   }
 
   function resetApp() {
     resetState(true);
-    showEmpty("e-Gov通知フォルダを選択してください。", "サブフォルダ内のXML/XSL/CSVを自動で検出します。");
+    showEmpty("e-Gov通知フォルダを開いてください。", "通知書と添付の表ファイルを自動で一覧にします。");
   }
 
   function resetState(clearInput) {
@@ -87,7 +86,6 @@
     els.messageArea.replaceChildren();
     els.folderName.textContent = "未選択";
     els.xmlCount.textContent = "0";
-    els.xslCount.textContent = "0";
     els.csvCount.textContent = "0";
   }
 
@@ -136,24 +134,23 @@
       const stylesheet = getStylesheetHref(text);
 
       record.title = title || stripExtension(record.file.name);
-      record.subtitle = [root ? root.nodeName : "XML", docNo, stylesheet ? `XSL: ${stylesheet}` : "XSL未指定"]
+      record.subtitle = [docNo, stylesheet ? "読みやすい表示に対応" : "元ファイル表示"]
         .filter(Boolean)
         .join(" / ");
       record.stylesheet = stylesheet;
       record.searchable = [record.path, record.title, record.subtitle].join(" ").toLowerCase();
     } catch (error) {
       record.title = stripExtension(record.file.name);
-      record.subtitle = `XML解析エラー / ${formatBytes(record.file.size)}`;
+      record.subtitle = `元ファイル表示 / ${formatBytes(record.file.size)}`;
       record.searchable = [record.path, record.title, record.subtitle].join(" ").toLowerCase();
     }
   }
 
   function updateStats(files) {
     const firstPath = normalizePath(files[0].webkitRelativePath || files[0].name);
-    const rootName = firstPath.includes("/") ? firstPath.split("/")[0] : "選択済み";
+    const rootName = firstPath.includes("/") ? firstPath.split("/")[0] : "開いています";
     els.folderName.textContent = rootName;
     els.xmlCount.textContent = countByExt("xml");
-    els.xslCount.textContent = countByExt("xsl");
     els.csvCount.textContent = countByExt("csv");
     els.resetButton.disabled = false;
     els.searchInput.disabled = false;
@@ -179,7 +176,7 @@
     if (!state.filteredRecords.length) {
       els.fileTree.classList.add("empty-state");
       const p = document.createElement("p");
-      p.textContent = "条件に一致するファイルがありません。";
+      p.textContent = "条件に一致する通知がありません。";
       els.fileTree.append(p);
       return;
     }
@@ -203,7 +200,7 @@
 
         const meta = document.createElement("span");
         meta.className = "file-meta";
-        meta.textContent = `${record.ext.toUpperCase()} / ${record.subtitle}`;
+        meta.textContent = `${record.ext === "xml" ? "通知書" : "表ファイル"} / ${record.subtitle}`;
 
         button.append(title, meta);
         button.addEventListener("click", () => openRecord(record));
@@ -219,10 +216,10 @@
     state.selectedPath = record.path;
     state.showRaw = false;
     els.readerToolbar.hidden = false;
-    els.currentKind.textContent = record.ext === "xml" ? "XML Document" : "CSV Attachment";
+    els.currentKind.textContent = record.ext === "xml" ? "通知書" : "表ファイル";
     els.currentTitle.textContent = record.title;
     els.currentPath.textContent = record.path;
-    els.openRawButton.textContent = "原文を表示";
+    els.openRawButton.textContent = "元ファイルの中身を見る";
     els.messageArea.replaceChildren();
     renderTree();
 
@@ -234,7 +231,7 @@
         renderCsv(record, state.currentRawText);
       }
     } catch (error) {
-      showError(`ファイルを読み込めませんでした: ${error.message}`);
+      showError(`ファイルを開けませんでした: ${error.message}`);
       renderRaw(state.currentRawText || "");
     }
   }
@@ -244,7 +241,7 @@
     const stylesheetHref = getStylesheetHref(xmlText);
 
     if (!stylesheetHref) {
-      showWarning("このXMLにはxml-stylesheet指定がありません。XML構造を表示します。 ");
+      showWarning("この通知書は通常表示に対応していません。元ファイルの内容を表示します。");
       renderXmlFallback(xmlText);
       return;
     }
@@ -252,7 +249,7 @@
     const xslPath = resolveRelativePath(record.path, stylesheetHref);
     const xslFile = state.files.get(xslPath);
     if (!xslFile) {
-      showWarning(`指定されたXSLが見つかりません: ${stylesheetHref}`);
+      showWarning(`表示に必要な同梱ファイルが見つかりません: ${stylesheetHref}`);
       renderXmlFallback(xmlText);
       return;
     }
@@ -272,7 +269,7 @@
       sanitizeTransformedContent(shadow, record.path);
       els.readerPane.replaceChildren(wrapper);
     } catch (error) {
-      showError(`XSL変換に失敗しました: ${error.message}`);
+      showError(`通知書の表示に失敗しました: ${error.message}`);
       renderXmlFallback(xmlText);
     }
   }
@@ -293,7 +290,7 @@
     const fallbackFragment = processor.transformToFragment(xmlDoc, document);
     if (fallbackFragment && fallbackFragment.childNodes.length) return fallbackFragment;
 
-    throw new Error("XSL変換結果が空でした。");
+    throw new Error("表示結果が空でした。");
   }
 
   function appendDocumentStyles(target, doc) {
@@ -343,14 +340,14 @@
 
     if (!rows.length) {
       wrapper.className = "empty-state";
-      wrapper.textContent = "CSVに表示できる行がありません。";
+      wrapper.textContent = "この表ファイルには表示できる行がありません。";
       els.readerPane.replaceChildren(wrapper);
       return;
     }
 
     const notice = document.createElement("p");
     notice.className = "hint";
-    notice.textContent = `${rows.length}行を検出しました。大きなCSVは先頭200行までプレビューします。`;
+    notice.textContent = `${rows.length}行を読み込みました。大きな表ファイルは先頭200行まで表示します。`;
 
     const preview = document.createElement("div");
     preview.className = "csv-preview";
@@ -376,7 +373,7 @@
   function toggleRawView() {
     if (!state.currentRecord) return;
     state.showRaw = !state.showRaw;
-    els.openRawButton.textContent = state.showRaw ? "表示に戻る" : "原文を表示";
+    els.openRawButton.textContent = state.showRaw ? "読みやすい表示に戻る" : "元ファイルの中身を見る";
 
     if (state.showRaw) {
       renderRaw(state.currentRawText);
@@ -521,7 +518,7 @@
     }
 
     els.readerPane.className = "reader-pane welcome";
-    els.readerPane.innerHTML = "<h2>フォルダを選ぶだけで閲覧できます</h2><p>XMLに記載されたXSLを使って、通知書を読みやすく表示します。</p>";
+    els.readerPane.innerHTML = "<h2>まず通知フォルダを開いてください</h2><p>e-Govアプリで取得した通知フォルダを選ぶと、通知書と添付ファイルをこの画面で読めます。</p>";
   }
 
 

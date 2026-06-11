@@ -2,7 +2,7 @@
 
 ## 方針
 
-e-Gov Local Reader は、依存パッケージを持たない静的 Web アプリです。ローカルの HTML / CSS / JavaScript だけで動作するため、GitHub Pages や任意の静的ホスティングに配置できます。
+e-Gov通知リーダーは、依存パッケージを持たない静的 Web アプリです。ローカルの HTML / CSS / JavaScript だけで動作するため、GitHub Pages や任意の静的ホスティングに配置できます。
 
 ## 構成
 

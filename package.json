@@ -2,7 +2,7 @@
   "name": "e-gov-local-reader",
   "version": "0.1.0",
   "private": false,
-  "description": "e-Gov通知のXML/XSL/CSVファイルをローカルブラウザで閲覧する静的リーダー",
+  "description": "e-Gov通知フォルダをPC上で開いて読むための無料ローカルリーダー",
   "scripts": {
     "start": "python3 -m http.server 4173",
     "check": "node scripts/smoke-check.js"
