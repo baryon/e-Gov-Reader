@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const PRINTABLE_PAGE_WIDTH_PX = 720;
+
   const state = {
     files: new Map(),
     records: [],
@@ -46,6 +48,8 @@
     els.printButton.addEventListener("click", printCurrentView);
     els.openRawButton.addEventListener("click", toggleRawView);
     els.downloadButton.addEventListener("click", downloadCurrentFile);
+    window.addEventListener("beforeprint", preparePrintLayout);
+    window.addEventListener("afterprint", resetPrintLayout);
   }
 
   async function handleFolderSelect(event) {
@@ -397,7 +401,44 @@
 
   function printCurrentView() {
     if (!state.currentRecord) return;
+    preparePrintLayout();
     window.print();
+  }
+
+  function preparePrintLayout() {
+    const contentWidth = getPrintableContentWidth();
+    const scale = contentWidth > PRINTABLE_PAGE_WIDTH_PX ? PRINTABLE_PAGE_WIDTH_PX / contentWidth : 1;
+    document.documentElement.style.setProperty("--print-scale", scale.toFixed(3));
+    document.documentElement.style.setProperty(
+      "--print-content-width",
+      contentWidth > PRINTABLE_PAGE_WIDTH_PX ? `${contentWidth}px` : "auto"
+    );
+  }
+
+  function resetPrintLayout() {
+    document.documentElement.style.removeProperty("--print-scale");
+    document.documentElement.style.removeProperty("--print-content-width");
+  }
+
+  function getPrintableContentWidth() {
+    const target = els.readerPane.querySelector(".transformed-document, .csv-preview, .raw-view, .xml-fallback") || els.readerPane;
+    const widths = [target.scrollWidth, target.getBoundingClientRect().width];
+    collectElementWidths(target, widths);
+
+    if (target.shadowRoot) {
+      collectElementWidths(target.shadowRoot, widths);
+    }
+
+    return Math.ceil(Math.max(...widths.filter((width) => Number.isFinite(width) && width > 0), 1));
+  }
+
+  function collectElementWidths(root, widths) {
+    const elements = root.querySelectorAll ? root.querySelectorAll("*") : [];
+    elements.forEach((element) => {
+      if (!(element instanceof Element)) return;
+      const rect = element.getBoundingClientRect();
+      widths.push(element.scrollWidth, rect.width);
+    });
   }
 
   function downloadCurrentFile() {

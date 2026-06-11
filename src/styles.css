@@ -1,4 +1,6 @@
 :root {
+  --print-scale: 1;
+  --print-content-width: auto;
   --bg: #f5f0e8;
   --surface: rgba(255, 252, 246, 0.92);
   --surface-strong: #fffaf0;
@@ -587,6 +589,9 @@ h1 {
   .csv-preview,
   .raw-view,
   .xml-fallback {
+    width: var(--print-content-width) !important;
+    max-width: none !important;
+    zoom: var(--print-scale);
     overflow: visible !important;
     contain: none !important;
     min-height: 0 !important;
